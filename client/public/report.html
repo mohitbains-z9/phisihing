@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>PhishGuard | Security Scan Report</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f7fc 0%, #e9f0f5 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            position: relative;
+        }
+
+        /* Animated background elements */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 50%, rgba(30, 111, 92, 0.03) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(30, 111, 92, 0.03) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 880px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header / Navigation */
+        .nav-bar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 80px;
+            padding: 0.8rem 1.8rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02), 0 1px 2px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(30, 111, 92, 0.15);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.4rem;
+        }
+
+        .logo-icon {
+            background: linear-gradient(145deg, #1e6f5c, #0f5444);
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            box-shadow: 0 6px 12px -6px rgba(30, 111, 92, 0.4);
+        }
+
+        .logo-text {
+            background: linear-gradient(135deg, #154e3f, #1b6b58);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #2c5a6e;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #1e6f5c;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1.5px solid #1e6f5c;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #1e6f5c;
+            transition: 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #1e6f5c;
+            color: white;
+        }
+
+        /* Main Report Card */
+        .report-card {
+            background: #ffffff;
+            border-radius: 48px;
+            box-shadow: 0 30px 55px -20px rgba(0, 32, 48, 0.2);
+            overflow: hidden;
+            border: 1px solid rgba(30, 111, 92, 0.2);
+            transition: transform 0.2s ease;
+        }
+
+        .report-header {
+            background: linear-gradient(120deg, #fefefe, #fafdff);
+            padding: 2rem 2rem 1.5rem 2rem;
+            border-bottom: 1px solid #eef3f7;
+        }
+
+        .badge-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .scan-badge {
+            background: #eef5f2;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1e6f5c;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timestamp {
+            font-size: 0.8rem;
+            color: #7f9aaa;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0.75rem 0 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        h1 i {
+            color: #1e6f5c;
+            font-size: 1.8rem;
+        }
+
+        .url-display {
+            background: #f8fbfe;
+            border-radius: 28px;
+            padding: 1rem 1.5rem;
+            margin-top: 0.8rem;
+            word-break: break-all;
+            font-family: 'SF Mono', 'Inter', monospace;
+            font-size: 0.9rem;
+            border: 1px solid #e6edf2;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .url-display i {
+            color: #6b8fa8;
+            font-size: 1.1rem;
+        }
+
+        .url-text {
+            flex: 1;
+            color: #1f3e4c;
+            font-weight: 500;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: none;
+            color: #1e6f5c;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 6px 10px;
+            border-radius: 40px;
+            transition: 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #e9f3ef;
+        }
+
+        /* Risk Section */
+        .risk-section {
+            padding: 2rem;
+        }
+
+        .risk-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .risk-level {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 24px;
+            border-radius: 100px;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .score-circle {
+            text-align: right;
+        }
+
+        .score-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .score-label {
+            font-size: 0.75rem;
+            color: #6c8da0;
+        }
+
+        /* Progress Bar */
+        .meter-wrapper {
+            margin: 1.5rem 0 1rem;
+        }
+
+        .risk-bar-bg {
+            background: #e3ecf1;
+            border-radius: 60px;
+            height: 14px;
+            overflow: hidden;
+        }
+
+        .risk-fill {
+            height: 14px;
+            border-radius: 60px;
+            width: 0%;
+            transition: width 1s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .risk-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #5b7f94;
+        }
+
+        /* Message Card */
+        .message-card {
+            background: #f9fdfb;
+            border-radius: 32px;
+            padding: 1.6rem;
+            margin: 1.5rem 0 1rem;
+            border-left: 5px solid #1e6f5c;
+        }
+
+        .message-card i {
+            font-size: 1.3rem;
+            margin-right: 12px;
+            color: #1e6f5c;
+        }
+
+        .message-text {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #1e3a48;
+            font-weight: 500;
+        }
+
+        /* Additional Insights */
+        .insights {
+            background: #fafdff;
+            border-radius: 28px;
+            padding: 1.5rem;
+            margin-top: 1.8rem;
+            border: 1px solid #e9f0f4;
+        }
+
+        .insights h3 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: #1e6f5c;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .insight-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .insight-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.85rem;
+            color: #2c5a6e;
+        }
+
+        .insight-item i {
+            width: 24px;
+            color: #1e6f5c;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+            padding-top: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(105deg, #1e6f5c, #0f5444);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 22px -12px rgba(30, 111, 92, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #cbdde6;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            color: #2c5a6e;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-outline:hover {
+            border-color: #1e6f5c;
+            color: #1e6f5c;
+            background: rgba(30, 111, 92, 0.04);
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 2.5rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #6f93a8;
+        }
+
+        /* Empty state / error */
+        .error-state {
+            background: white;
+            border-radius: 48px;
+            padding: 3rem 2rem;
+            text-align: center;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+        }
+
+        .error-state i {
+            font-size: 3.5rem;
+            color: #dc8686;
+            margin-bottom: 1rem;
+        }
+
+        .error-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #2c3e4e;
+        }
+
+        /* Responsive */
+        @media (max-width: 680px) {
+            body {
+                padding: 1rem;
+            }
+            .report-header {
+                padding: 1.5rem;
+            }
+            .risk-section {
+                padding: 1.5rem;
+            }
+            .risk-level {
+                font-size: 0.9rem;
+                padding: 6px 18px;
+            }
+            .score-value {
+                font-size: 1.8rem;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+            .nav-bar {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+                border-radius: 32px;
+            }
+            .nav-links {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .risk-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .action-buttons {
+                flex-direction: column;
+            }
+            .btn-primary, .btn-outline {
+                justify-content: center;
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .report-card {
+            animation: fadeSlideUp 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Modern Navigation -->
+    <div class="nav-bar">
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-shield-hog"></i></div>
+            <span class="logo-text">PhishGuard</span>
+        </div>
+        <div class="nav-links">
+            <a href="index.html"><i class="fas fa-home"></i> Dashboard</a>
+            
+            <a href="#" class="btn-secondary"><i class="fas fa-chart-line"></i> History</a>
+        </div>
+    </div>
+
+    <!-- Dynamic Report Content will be injected here -->
+    <div id="reportContainer"></div>
+
+    <div class="footer">
+        <i class="fas fa-shield-alt"></i> AI-powered threat detection · Real-time analysis
+    </div>
+</div>
+
+<script>
+    // Parse data from localStorage
+    let scanData = null;
+    try {
+        const stored = localStorage.getItem("scanResult");
+        if (stored) {
+            scanData = JSON.parse(stored);
+        }
+    } catch (e) {
+        console.warn("Invalid JSON in localStorage");
+        scanData = null;
+    }
+
+    // Helper function to get risk styling
+    function getRiskStyle(riskLevel, score) {
+        let bgColor = "", icon = "", gradient = "", fillColor = "", verdictClass = "";
+        const level = (riskLevel || "").toLowerCase();
+        const numericScore = typeof score === 'number' ? score : (parseInt(score) || 0);
+        
+        if (level === "high" || level === "critical" || numericScore >= 70) {
+            bgColor = "#fee2e2";
+            icon = "fa-skull-crossbones";
+            gradient = "linear-gradient(90deg, #f97316, #dc2626)";
+            fillColor = "#dc2626";
+            verdictClass = "critical";
+        } else if (level === "medium" || level === "suspicious" || (numericScore >= 45 && numericScore < 70)) {
+            bgColor = "#fff3e0";
+            icon = "fa-exclamation-triangle";
+            gradient = "linear-gradient(90deg, #f59e0b, #f97316)";
+            fillColor = "#f97316";
+            verdictClass = "suspicious";
+        } else if (level === "low" || level === "caution" || (numericScore >= 20 && numericScore < 45)) {
+            bgColor = "#fff8e7";
+            icon = "fa-eye";
+            gradient = "linear-gradient(90deg, #eab308, #f4b942)";
+            fillColor = "#eab308";
+            verdictClass = "caution";
+        } else {
+            bgColor = "#e3f7ef";
+            icon = "fa-check-circle";
+            gradient = "linear-gradient(90deg, #10b981, #2ecc71)";
+            fillColor = "#10b981";
+            verdictClass = "safe";
+        }
+        return { bgColor, icon, gradient, fillColor, verdictClass, numericScore };
+    }
+
+    // Format date
+    function getCurrentTimestamp() {
+        const now = new Date();
+        return now.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    // Render beautiful UI
+    function renderReport(data) {
+        const container = document.getElementById("reportContainer");
+        if (!data || !data.url) {
+            // Empty/error state with elegant design
+            container.innerHTML = `
+                <div class="error-state">
+                    <i class="fas fa-shield-slash"></i>
+                    <h3>No Scan Data Available</h3>
+                    <p style="margin: 1rem 0; color: #5f7f92;">We couldn't find any phishing scan result. Please scan a URL first to generate a security report.</p>
+                    <div class="action-buttons" style="justify-content: center;">
+                        <a href="#" class="btn-primary" id="goToScannerBtn"><i class="fas fa-arrow-left"></i> Go to Scanner</a>
+                        <a href="#" class="btn-outline" id="refreshPageBtn"><i class="fas fa-sync-alt"></i> Retry</a>
+                    </div>
+                </div>
+            `;
+            const scannerBtn = document.getElementById("goToScannerBtn");
+            if (scannerBtn) scannerBtn.addEventListener("click", (e) => {
+                e.preventDefault();
+                window.location.href = "scanner.html";
+            });
+            const refreshBtn = document.getElementById("refreshPageBtn");
+            if (refreshBtn) refreshBtn.addEventListener("click", () => window.location.reload());
+            return;
+        }
+
+        const url = data.url;
+        const riskRaw = data.risk || "Low";
+        const scoreRaw = data.score !== undefined ? data.score : 0;
+        const message = data.message || "No additional message provided.";
+        
+        const riskScore = typeof scoreRaw === 'number' ? scoreRaw : parseInt(scoreRaw) || 0;
+        const riskText = riskRaw.charAt(0).toUpperCase() + riskRaw.slice(1).toLowerCase();
+        
+        const { bgColor, icon, fillColor, verdictClass, numericScore } = getRiskStyle(riskRaw, riskScore);
+        
+        // Determine display text for risk badge
+        let riskDisplayText = riskText;
+        let riskDisplayIcon = icon;
+        if (verdictClass === "critical") riskDisplayText = "CRITICAL THREAT";
+        else if (verdictClass === "suspicious") riskDisplayText = "SUSPICIOUS";
+        else if (verdictClass === "caution") riskDisplayText = "CAUTION ADVISED";
+        else riskDisplayText = "SAFE / LOW RISK";
+        
+        // Additional insights based on score & risk
+        let insightItems = [];
+        if (numericScore >= 70) {
+            insightItems = [
+                { icon: "fa-bug", text: "Multiple phishing indicators detected (suspicious domain, keywords)." },
+                { icon: "fa-ban", text: "High probability of credential harvesting or malware." },
+                { icon: "fa-shield-hog", text: "Do not enter any personal information on this site." }
+            ];
+        } else if (numericScore >= 45) {
+            insightItems = [
+                { icon: "fa-chart-line", text: "Unusual URL pattern / typosquatting detected." },
+                { icon: "fa-exclamation", text: "May contain deceptive elements — verify sender context." }
+            ];
+        } else if (numericScore >= 20) {
+            insightItems = [
+                { icon: "fa-eye", text: "Some red flags but not explicitly malicious." },
+                { icon: "fa-check-double", text: "Proceed with caution, double-check domain spelling." }
+            ];
+        } else {
+            insightItems = [
+                { icon: "fa-check-circle", text: "No critical phishing patterns in this URL structure." },
+                { icon: "fa-lock", text: "Basic heuristics passed, but always stay vigilant." }
+            ];
+        }
+        
+        const timestamp = getCurrentTimestamp();
+        
+        const html = `
+            <div class="report-card">
+                <div class="report-header">
+                    <div class="badge-container">
+                        <span class="scan-badge"><i class="fas fa-microchip"></i> AI Security Scan</span>
+                        <span class="timestamp"><i class="far fa-clock"></i> ${timestamp}</span>
+                    </div>
+                    <h1>
+                        <i class="fas fa-file-alt"></i> 
+                        Phishing Analysis Report
+                    </h1>
+                    <div class="url-display">
+                        <i class="fas fa-link"></i>
+                        <span class="url-text" id="reportUrl">${escapeHtml(url)}</span>
+                        <button class="copy-btn" id="copyUrlBtn" title="Copy URL"><i class="far fa-copy"></i> Copy</button>
+                    </div>
+                </div>
+                
+                <div class="risk-section">
+                    <div class="risk-header">
+                        <div class="risk-level" style="background: ${bgColor}; color: ${fillColor};">
+                            <i class="fas ${riskDisplayIcon}"></i>
+                            <span>${riskDisplayText}</span>
+                        </div>
+                        <div class="score-circle">
+                            <div class="score-value">${numericScore}<span style="font-size:1rem;">/100</span></div>
+                            <div class="score-label">Threat Score</div>
+                        </div>
+                    </div>
+                    
+                    <div class="meter-wrapper">
+                        <div class="risk-bar-bg">
+                            <div class="risk-fill" style="width: ${numericScore}%; background: ${fillColor};"></div>
+                        </div>
+                        <div class="risk-labels">
+                            <span>🟢 Safe</span>
+                            <span>⚠️ Caution</span>
+                            <span>🔴 Critical</span>
+                        </div>
+                    </div>
+                    
+                    <div class="message-card" style="border-left-color: ${fillColor};">
+                        <div style="display: flex; align-items: flex-start;">
+                            <i class="fas ${numericScore >= 45 ? 'fa-bell' : 'fa-info-circle'}" style="color: ${fillColor};"></i>
+                            <div class="message-text">${escapeHtml(message)}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="insights">
+                        <h3><i class="fas fa-chart-simple"></i> Threat Intelligence Insights</h3>
+                        <div class="insight-list">
+                            ${insightItems.map(item => `
+                                <div class="insight-item">
+                                    <i class="fas ${item.icon}"></i>
+                                    <span>${escapeHtml(item.text)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <a href="#" class="btn-primary" id="newScanBtn">
+                            <i class="fas fa-plus-circle"></i> New Scan
+                        </a>
+                        <a href="#" class="btn-outline" id="exportReportBtn">
+                            <i class="fas fa-download"></i> Export Report
+                        </a>
+                        <a href="#" class="btn-outline" id="shareReportBtn">
+                            <i class="fas fa-share-alt"></i> Share
+                        </a>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        container.innerHTML = html;
+        
+        // Add interactive event listeners
+        const copyBtn = document.getElementById("copyUrlBtn");
+        if (copyBtn) {
+            copyBtn.addEventListener("click", () => {
+                const urlSpan = document.getElementById("reportUrl");
+                if (urlSpan) {
+                    navigator.clipboard.writeText(urlSpan.innerText).then(() => {
+                        const originalText = copyBtn.innerHTML;
+                        copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                        setTimeout(() => {
+                            copyBtn.innerHTML = originalText;
+                        }, 2000);
+                    }).catch(() => {
+                        alert("Could not copy URL");
+                    });
+                }
+            });
+        }
+        
+        const newScanBtn = document.getElementById("newScanBtn");
+        if (newScanBtn) {
+            newScanBtn.addEventListener("click", (e) => {
+                e.preventDefault();
+                localStorage.removeItem("scanResult");
+                window.location.href = "scanner.html";
+            });
+        }
+        
+        const exportBtn = document.getElementById("exportReportBtn");
+        if (exportBtn) {
+            exportBtn.addEventListener("click", (e) => {
+                e.preventDefault();
+                const reportText = `PHISHING SCAN REPORT\nURL: ${url}\nRisk Level: ${riskText}\nThreat Score: ${numericScore}/100\nMessage: ${message}\nTimestamp: ${timestamp}\n---\nGenerated by PhishGuard Security System`;
+                const blob = new Blob([reportText], { type: "text/plain" });
+                const a = document.createElement("a");
+                const objectUrl = URL.createObjectURL(blob);
+                a.href = objectUrl;
+                a.download = `phishguard_report_${Date.now()}.txt`;
+                a.click();
+                URL.revokeObjectURL(objectUrl);
+            });
+        }
+        
+        const shareBtn = document.getElementById("shareReportBtn");
+        if (shareBtn && navigator.share) {
+            shareBtn.addEventListener("click", (e) => {
+                e.preventDefault();
+                navigator.share({
+                    title: 'PhishGuard Security Report',
+                    text: `URL: ${url} | Risk: ${riskText} | Score: ${numericScore}/100\n${message}`,
+                }).catch(() => {});
+            });
+        } else if (shareBtn) {
+            shareBtn.addEventListener("click", (e) => {
+                e.preventDefault();
+                alert("Sharing not supported on this browser. You can copy the URL manually.");
+            });
+        }
+    }
+    
+    // Simple escape for XSS safety
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+    
+    // Render the report with retrieved data
+    renderReport(scanData);
+    
+    // Optional: Add listener for clearing localStorage on page unload? Not needed.
+    // But also handle if user manually wants to go back to scanner
+    const style = document.createElement('style');
+    style.textContent = `
+        .risk-fill {
+            transition: width 1s ease-out;
+        }
+        .copy-btn {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .copy-btn:hover {
+            transform: scale(1.02);
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+</body>
+</html>

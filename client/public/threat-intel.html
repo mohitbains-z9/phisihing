@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Threat Intel | PhishGuard - Live Phishing Intelligence</title>
+  <!-- Google Fonts + Font Awesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f0f4f8;
+      color: #1a2c3e;
+      line-height: 1.5;
+    }
+
+    /* ===== MODERN NAVBAR ===== */
+    .navbar {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0, 32, 64, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      width: 100%;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    .nav-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      padding: 16px 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.65rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #0a2b3e, #1b4f72);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .logo i {
+      background: none;
+      color: #1e6f5c;
+      font-size: 1.8rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-weight: 500;
+      color: #2c4b66;
+      transition: 0.2s;
+      font-size: 0.95rem;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: #1e6f5c;
+      font-weight: 600;
+    }
+
+    .badge-nav {
+      background: #1e6f5c10;
+      padding: 6px 14px;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #1e6f5c;
+    }
+
+    /* ===== HERO SECTION ===== */
+    .intel-hero {
+      background: linear-gradient(105deg, #0f2f3a 0%, #123e46 100%);
+      color: white;
+      padding: 48px 0 56px;
+      border-radius: 0 0 32px 32px;
+      margin-bottom: 40px;
+    }
+
+    .hero-content h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-content p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      max-width: 680px;
+      margin-bottom: 28px;
+    }
+
+    .stats-badge {
+      display: flex;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(4px);
+      padding: 12px 24px;
+      border-radius: 60px;
+      font-weight: 500;
+    }
+
+    .stat-number {
+      font-weight: 800;
+      font-size: 1.5rem;
+      margin-right: 8px;
+    }
+
+    /* ===== MAIN GRID ===== */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 28px;
+      margin-bottom: 48px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+      transition: all 0.25s;
+      border: 1px solid rgba(30, 111, 92, 0.1);
+    }
+
+    .card-header {
+      padding: 20px 24px 12px 24px;
+      border-bottom: 1px solid #eef2f8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .card-header h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-header i {
+      color: #1e6f5c;
+      font-size: 1.3rem;
+    }
+
+    .badge-time {
+      background: #eef2fa;
+      padding: 5px 12px;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .card-content {
+      padding: 20px 24px 24px;
+    }
+
+    /* threat feed list */
+    .threat-list {
+      list-style: none;
+    }
+
+    .threat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid #edf2f7;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .threat-domain {
+      font-weight: 600;
+      font-family: monospace;
+      font-size: 0.9rem;
+      background: #f8fafc;
+      padding: 4px 12px;
+      border-radius: 40px;
+      word-break: break-all;
+    }
+
+    .risk-tag {
+      padding: 4px 12px;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .risk-critical { background: #fee2e2; color: #b91c1c; }
+    .risk-high { background: #fff0e6; color: #c2410c; }
+    .risk-moderate { background: #fef9e3; color: #b45309; }
+
+    .time-ago {
+      font-size: 0.7rem;
+      color: #5f7f9a;
+    }
+
+    /* map & stats */
+    .map-placeholder {
+      background: linear-gradient(145deg, #e6f0f5, #d9e4ec);
+      border-radius: 24px;
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      color: #2c5a6e;
+      margin-bottom: 20px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background: #f9fbfd;
+      padding: 16px;
+      border-radius: 20px;
+      text-align: center;
+    }
+
+    .stat-box .big-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #1e6f5c;
+    }
+
+    /* ioc table */
+    .ioc-table-wrapper {
+      overflow-x: auto;
+    }
+
+    .ioc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .ioc-table th, .ioc-table td {
+      text-align: left;
+      padding: 12px 8px;
+      border-bottom: 1px solid #eef2f8;
+    }
+
+    .ioc-table th {
+      font-weight: 700;
+      color: #2c4b66;
+    }
+
+    /* full width row */
+    .full-width-card {
+      grid-column: 1 / -1;
+    }
+
+    /* responsive */
+    @media (max-width: 800px) {
+      .container {
+        padding: 0 20px;
+      }
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-container {
+        flex-direction: column;
+        gap: 12px;
+      }
+      .stats-badge {
+        justify-content: center;
+      }
+      .hero-content {
+        text-align: center;
+      }
+      .hero-content p {
+        margin-left: auto;
+        margin-right: auto;
+      }
+    }
+
+    @media (max-width: 550px) {
+      .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .threat-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .stat-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* footer */
+    .footer {
+      background: #0e2a33;
+      color: #cddfe6;
+      padding: 40px 0 24px;
+      margin-top: 48px;
+      border-radius: 32px 32px 0 0;
+    }
+
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 30px;
+    }
+
+    .footer-bottom {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 0.8rem;
+      border-top: 1px solid #2a4b57;
+      padding-top: 24px;
+    }
+
+    .glowing-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #ef4444;
+      border-radius: 50%;
+      margin-right: 6px;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.5; transform: scale(0.8);}
+      100% { opacity: 1; transform: scale(1.2);}
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <div class="logo">
+        <i class="fas fa-shield-alt"></i>
+        <span>PhishGuard Intel</span>
+      </div>
+      <div class="nav-links">
+        <a href="index.html">Dashboard</a>
+     
+        <span class="badge-nav"><i class="fas fa-database"></i> Live Feed</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="intel-hero">
+    <div class="container hero-content">
+      <h1><i class="fas fa-chart-line"></i> Threat Intelligence Hub</h1>
+      <p>Real-time phishing intelligence aggregated from 40+ threat feeds, AI sensors, and global honeypots. Stay ahead of zero-day phishing campaigns.</p>
+      <div class="stats-badge">
+        <div class="stat-item"><span class="stat-number" id="liveThreatCount">187</span> active threats</div>
+        <div class="stat-item"><span class="stat-number">24h</span> Δ +12.4%</div>
+        <div class="stat-item"><span class="stat-number"><i class="fas fa-globe"></i></span> 87 countries</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="dashboard-grid">
+      <!-- Card 1: Live Threat Feed (recent phishing urls) -->
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-skull-crosswalk"></i> Live Phishing Feed</h2>
+          <span class="badge-time"><i class="fas fa-sync-alt"></i> updates: real-time</span>
+        </div>
+        <div class="card-content">
+          <ul class="threat-list" id="threatFeedList">
+            <!-- dynamic JS threat feed items will be injected -->
+            <li style="text-align: center; padding: 20px;">Loading intelligence...</li>
+          </ul>
+          <div style="margin-top: 16px; text-align: center;">
+            <span class="badge-time"><i class="fas fa-chart-simple"></i> 2,340 new domains today</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Threat Map & Geographic Heat -->
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-map-marked-alt"></i> Attack Origins</h2>
+          <span class="badge-time">last 24h</span>
+        </div>
+        <div class="card-content">
+          <div class="map-placeholder">
+            <i class="fas fa-globe-americas" style="font-size: 3rem; opacity: 0.6;"></i>
+            <span style="font-weight: 500;">🌍 Top regions: US, India, Brazil, Vietnam</span>
+            <span style="font-size: 0.75rem;">+ real-time geolocation mapping</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box"><i class="fas fa-flag"></i> <div class="big-number">34</div><div>Malicious IPs</div></div>
+            <div class="stat-box"><i class="fas fa-server"></i> <div class="big-number">128</div><div>C2 servers</div></div>
+            <div class="stat-box"><i class="fas fa-envelope"></i> <div class="big-number">4.2k</div><div>Phish emails</div></div>
+            <div class="stat-box"><i class="fas fa-chart-line"></i> <div class="big-number">+27%</div><div>Week-over-week</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Top targeted brands -->
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-building"></i> Most Impersonated</h2>
+          <span class="badge-time">phishing trends</span>
+        </div>
+        <div class="card-content">
+          <div style="margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 12px;"><span>Microsoft</span><span style="font-weight:700;">38%</span></div>
+            <div style="background:#e2e8f0; border-radius: 20px; height: 8px;"><div style="width:38%; background:#1e6f5c; height:8px; border-radius:20px;"></div></div>
+            <div style="display: flex; justify-content: space-between; margin: 12px 0;"><span>PayPal</span><span style="font-weight:700;">22%</span></div>
+            <div style="background:#e2e8f0; border-radius: 20px; height: 8px;"><div style="width:22%; background:#e67e22; height:8px; border-radius:20px;"></div></div>
+            <div style="display: flex; justify-content: space-between; margin: 12px 0;"><span>Amazon</span><span style="font-weight:700;">18%</span></div>
+            <div style="background:#e2e8f0; border-radius: 20px; height: 8px;"><div style="width:18%; background:#e67e22; height:8px; border-radius:20px;"></div></div>
+            <div style="display: flex; justify-content: space-between; margin: 12px 0;"><span>Apple</span><span style="font-weight:700;">12%</span></div>
+            <div style="background:#e2e8f0; border-radius: 20px; height: 8px;"><div style="width:12%; background:#f39c12; height:8px; border-radius:20px;"></div></div>
+          </div>
+          <div class="badge-time"><i class="fas fa-chart-simple"></i> Based on 56k unique phishing URLs last 30 days</div>
+        </div>
+      </div>
+
+      <!-- Card 4: IOCS (Indicators of Compromise) Table -->
+      <div class="card full-width-card">
+        <div class="card-header">
+          <h2><i class="fas fa-list-ul"></i> Latest Indicators of Compromise (IOCs)</h2>
+          <span class="badge-time"><i class="fas fa-shield-virus"></i> Threat intel sharing</span>
+        </div>
+        <div class="card-content">
+          <div class="ioc-table-wrapper">
+            <table class="ioc-table">
+              <thead>
+                <tr><th>Type</th><th>Indicator</th><th>Risk Level</th><th>First Seen</th></tr>
+              </thead>
+              <tbody id="iocTableBody">
+                <!-- dynamic iocs injected -->
+                <tr><td colspan="4" style="text-align:center;">Loading IOCs...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+            <span class="badge-time"><i class="fas fa-download"></i> Export STIX/TAXII</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5: AI Threat Forecast & stats -->
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-microchip"></i> AI Threat Forecast</h2>
+          <span class="badge-time">ML prediction</span>
+        </div>
+        <div class="card-content">
+          <p><i class="fas fa-chart-line"></i> <strong>Next 24h prediction:</strong> Phishing attempts expected to rise by <strong style="color:#c2410c;">+18%</strong> due to regional campaigns.</p>
+          <div style="margin: 20px 0; background: #eef2fa; border-radius: 24px; padding: 12px;">
+            <div><i class="fas fa-bell"></i> Emerging TTP: <strong>"Quishing" (QR code phishing)</strong> up 210% QoQ</div>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box"><i class="fas fa-robot"></i> <div class="big-number">94%</div><div>Detection accuracy</div></div>
+            <div class="stat-box"><i class="fas fa-clock"></i> <div class="big-number">&lt;2min</div><div>Avg. TTD</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 6: Threat Actor Groups -->
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-user-secret"></i> Active Threat Actors</h2>
+          <span class="badge-time">MITRE ATT&CK</span>
+        </div>
+        <div class="card-content">
+          <ul class="threat-list">
+            <li class="threat-item"><span><i class="fas fa-skull"></i> TA544 (Phishing heavy)</span><span class="risk-tag risk-critical">active</span></li>
+            <li class="threat-item"><span><i class="fas fa-mask"></i> TA2727 - "SilverFox"</span><span class="risk-tag risk-high">evolving</span></li>
+            <li class="threat-item"><span><i class="fas fa-fingerprint"></i> TA551 (IcedID)</span><span class="risk-tag risk-critical">spike</span></li>
+            <li class="threat-item"><span><i class="fas fa-cloud"></i> Lazarus Group (spoofed)</span><span class="risk-tag risk-moderate">monitoring</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div><i class="fas fa-shield-hog"></i> PhishGuard Threat Intelligence — community & AI driven</div>
+        <div><a href="#" style="color:#bdd3e0;">Threat Feed API</a> | <a href="#" style="color:#bdd3e0;">STIX/TAXII</a></div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2025 PhishGuard Intel — Real-time threat data refreshed every 60 seconds. Indicators are actionable.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mock dynamic data for Threat Feed and IOC Table (responsive, live-update simulation)
+    const threatFeedData = [
+      { domain: "secure-verify-microsoft.online", risk: "critical", time: "2 min ago", category: "Microsoft" },
+      { domain: "paypal-verification-service.top", risk: "critical", time: "7 min ago", category: "PayPal" },
+      { domain: "amazon-security-alert.xyz", risk: "high", time: "14 min ago", category: "Amazon" },
+      { domain: "appleid-validate-support.ga", risk: "critical", time: "22 min ago", category: "Apple" },
+      { domain: "bankofamerica-alert-login.click", risk: "high", time: "31 min ago", category: "Banking" },
+      { domain: "dropbox-docs-verify.ru", risk: "moderate", time: "45 min ago", category: "Cloud" },
+      { domain: "fedex-tracking-fake.xyz", risk: "high", time: "1 hour ago", category: "Delivery" },
+      { domain: "netflix-account-validate.tk", risk: "critical", time: "1h 12m ago", category: "Streaming" }
+    ];
+
+    const iocData = [
+      { type: "URL", indicator: "hxxp://verify-identity.xyz/login", risk: "Critical", seen: "2025-03-26" },
+      { type: "Domain", indicator: "secure-update-microsoft.ga", risk: "High", seen: "2025-03-26" },
+      { type: "IP", indicator: "185.130.5.253", risk: "Critical", seen: "2025-03-25" },
+      { type: "Email", indicator: "support@amazon-verif.com", risk: "High", seen: "2025-03-26" },
+      { type: "Hash (SHA256)", indicator: "5e4c8f...b3a1", risk: "Moderate", seen: "2025-03-24" },
+      { type: "Domain", indicator: "chase-alert-secure.top", risk: "Critical", seen: "2025-03-26" }
+    ];
+
+    function renderThreatFeed() {
+      const feedList = document.getElementById("threatFeedList");
+      if (!feedList) return;
+      feedList.innerHTML = "";
+      threatFeedData.slice(0, 6).forEach(item => {
+        const li = document.createElement("li");
+        li.className = "threat-item";
+        let riskClass = "";
+        if (item.risk === "critical") riskClass = "risk-critical";
+        else if (item.risk === "high") riskClass = "risk-high";
+        else riskClass = "risk-moderate";
+        li.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span class="glowing-dot"></span>
+            <span class="threat-domain">${item.domain}</span>
+            <span class="risk-tag ${riskClass}">${item.risk.toUpperCase()}</span>
+          </div>
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <span class="time-ago"><i class="far fa-clock"></i> ${item.time}</span>
+            <i class="fas fa-chart-line" style="color:#1e6f5c; font-size:0.8rem;"></i>
+          </div>
+        `;
+        feedList.appendChild(li);
+      });
+      // add note
+      const extraNote = document.createElement("div");
+      extraNote.style.marginTop = "12px";
+      extraNote.style.fontSize = "0.7rem";
+      extraNote.style.textAlign = "center";
+      extraNote.innerHTML = "<i class='fas fa-shield-alt'></i> Newly detected via AI sandbox & honeypots";
+      feedList.appendChild(extraNote);
+    }
+
+    function renderIOCTable() {
+      const tbody = document.getElementById("iocTableBody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      iocData.forEach(ioc => {
+        const row = document.createElement("tr");
+        let riskBadgeClass = "";
+        if (ioc.risk === "Critical") riskBadgeClass = "risk-critical";
+        else if (ioc.risk === "High") riskBadgeClass = "risk-high";
+        else riskBadgeClass = "risk-moderate";
+        row.innerHTML = `
+          <td><strong>${ioc.type}</strong></td>
+          <td style="font-family: monospace;">${ioc.indicator}</td>
+          <td><span class="risk-tag ${riskBadgeClass}" style="padding:2px 10px;">${ioc.risk}</span></td>
+          <td class="time-ago">${ioc.seen}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // Update live threat count periodically + simulate new threat feed every 45 sec
+    let threatCount = 187;
+    const liveThreatSpan = document.getElementById("liveThreatCount");
+    function updateLiveCounter() {
+      if (liveThreatSpan) {
+        const increment = Math.floor(Math.random() * 5) + 1;
+        threatCount += increment;
+        liveThreatSpan.innerText = threatCount;
+      }
+      // also rotate a new threat into feed for realism
+      const newThreats = [
+        "facebook-security-check.click", "dhl-tracking-fake.xyz", "office365-verify-account.top", "chase-online-banking-verify.ga"
+      ];
+      const randomDomain = newThreats[Math.floor(Math.random() * newThreats.length)];
+      const newItem = {
+        domain: randomDomain,
+        risk: Math.random() > 0.6 ? "critical" : "high",
+        time: "just now",
+        category: "Generic"
+      };
+      threatFeedData.unshift(newItem);
+      if (threatFeedData.length > 9) threatFeedData.pop();
+      renderThreatFeed();
+      // also maybe add new IOC
+      const newIOC = {
+        type: "URL",
+        indicator: `hxxp://${randomDomain}/auth`,
+        risk: "Critical",
+        seen: new Date().toISOString().slice(0,10)
+      };
+      iocData.unshift(newIOC);
+      if (iocData.length > 8) iocData.pop();
+      renderIOCTable();
+    }
+
+    // initial render
+    renderThreatFeed();
+    renderIOCTable();
+
+    // set counter live ticker & simulate fresh threats every 50 seconds
+    setInterval(() => {
+      updateLiveCounter();
+    }, 50000);
+    
+    // Update threat count label random increment every 35 sec (makes it feel live)
+    setInterval(() => {
+      if (liveThreatSpan) {
+        const smallInc = Math.floor(Math.random() * 3);
+        threatCount += smallInc;
+        liveThreatSpan.innerText = threatCount;
+      }
+    }, 28000);
+
+    // Also update stats badges for new detected every 1 min
+    setInterval(() => {
+      const feedListDiv = document.getElementById("threatFeedList");
+      if (feedListDiv) {
+        const newBadge = document.createElement("div");
+        // subtle visual effect
+        const topItem = document.querySelector(".threat-item");
+        if (topItem) topItem.style.backgroundColor = "#fef9e3";
+        setTimeout(() => { if(topItem) topItem.style.backgroundColor = ""; }, 500);
+      }
+    }, 40000);
+    
+    // small console info
+    console.log("Threat Intelligence Page Active — realtime simulation");
+  </script>
+</body>
+</html>
